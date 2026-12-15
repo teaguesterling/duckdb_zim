@@ -1,6 +1,6 @@
 site_name: duckdb_zim
 site_description: Read .zim (Kiwix / openZIM) archives directly in DuckDB via libzim.
-site_url: https://duckdb-zim.readthedocs.io/
+site_url: !ENV [READTHEDOCS_CANONICAL_URL, "https://duckdb-zim.readthedocs.io/en/latest/"]
 repo_url: https://github.com/teaguesterling/duckdb_zim
 repo_name: teaguesterling/duckdb_zim
 
@@ -20,6 +20,15 @@ markdown_extensions:
   - toc:
       permalink: true
 
+plugins:
+  - search
+  - llmstxt:
+      full_output: llms-full.txt
+      sections:
+        Docs:
+          - "*.md"
+          - "**/*.md"
+
 nav:
   - Home: index.md
   - Installation: installation.md
@@ -28,6 +37,10 @@ nav:
   - Search & suggestions: search.md
   - Writing archives: writing.md
   - Function reference: reference.md
-  - Recipes: recipes.md
+  - Recipes:
+    - recipes/index.md
+    - "Search an offline archive and read the matching text": recipes/search-an-offline-archive-and-read-the-text.md
+    - "Read several archives and keep the source of each row": recipes/read-several-archives-and-keep-the-source-name.md
+    - "Build a ZIM archive from a query": recipes/build-an-archive-from-a-query.md
   - Design notes: design.md
   - libzim semantics: libzim-semantics.md
