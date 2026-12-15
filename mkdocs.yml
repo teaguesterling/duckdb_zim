@@ -26,8 +26,20 @@ plugins:
       full_output: llms-full.txt
       sections:
         Docs:
-          - "*.md"
-          - "**/*.md"
+          - "index.md"
+          - "installation.md"
+          - "reading.md"
+          - "filesystem.md"
+          - "search.md"
+          - "writing.md"
+          - "reference.md"
+          - "design.md"
+          - "libzim-semantics.md"
+          - "recipes/*.md"
+
+# Working notes under docs/ that are not part of the site.
+exclude_docs: |
+  dev/
 
 nav:
   - Home: index.md
