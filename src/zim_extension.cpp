@@ -28,9 +28,9 @@ static void LoadInternal(ExtensionLoader &loader) {
 	// zim:// VFS, the DatabaseInstance captured at registration.
 	DBConfig::GetConfig(loader.GetDatabaseInstance())
 	    .AddExtensionOption("zim_remote_search_max_local_index",
-	                        "Maximum size (bytes) of a remote ZIM's full-text index to copy locally so "
-	                        "search works; 0 disables remote search. Larger values cover bigger archives "
-	                        "but lengthen the first remote search (the whole index is fetched once).",
+	                        "Largest remote ZIM full-text index (bytes) that is copied to a local temp file "
+	                        "for search (one sequential fetch). A larger index, and 0, is read in place by "
+	                        "range requests with no size limit. Remote search works in both cases.",
 	                        LogicalType::UBIGINT, Value::UBIGINT(8ull * 1024 * 1024));
 
 	// Ceiling (bytes) on the decompressed size of any single ZIM entry the extension
