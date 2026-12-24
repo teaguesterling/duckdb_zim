@@ -39,7 +39,7 @@ the whole listing; use `path_prefix :=` for remote prefix listings.
 by byte-range requests via `httpfs` (only the touched bytes are fetched). Requires
 `LOAD httpfs` and `enable_external_access`. See
 [Remote archives](reading.md#remote-archives-s3-http). All functions below accept remote
-URLs too; only `zim_search` (Xapian) is local-only.
+URLs too, `zim_search` (Xapian) included.
 
 ### `read_zim_metadata(file [, include_filepath])`
 

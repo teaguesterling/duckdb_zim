@@ -135,11 +135,12 @@ FROM read_zim('https://example.org/wikipedia.zim',
     pre-reads all dirents to partition by cluster, which is wasteful when you only want
     a few rows.
 
-!!! warning "Full-text search is local-only"
-    `zim_search` returns no rows on a remote archive: libzim opens the Xapian
-    index through a direct file descriptor, which a byte-range reader can't
-    provide. Listing, lookup, content, metadata, and `zim_suggest` all work
-    remotely; only fulltext search needs a local file.
+!!! note "Full-text search works on a remote archive"
+    `zim_search` works on a remote archive. The option
+    `zim_remote_search_max_local_index` picks how: an index at or below it is
+    copied once to a temporary file; a larger index, and any index when it is `0`,
+    is read in place by byte-range requests, with no size limit. Both give the
+    same hits.
 
 Remote opens require `enable_external_access` (on by default) and the `httpfs`
 extension; a missing `httpfs` surfaces a clear "INSTALL httpfs" error rather than
