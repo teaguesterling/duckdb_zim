@@ -381,14 +381,15 @@ jobs:
               # with its own test-support bundle (the branch above) -- which is
               # how it already worked while this leg was pinned to v2.0.0.
               cli="$PWD/duckdb-cli/duckdb"
-            elif [[ "$name" == *-alpha* ]]; then
-              # The NEXT leg's artifact (named from a resolved alpha version) ships
-              # no test-support bundle, and no released CLI matches it. Measured
+            elif [[ "$name" == *-alpha[0-9]* || "$name" == *-rc[0-9]* || "$name" == *-dev[0-9]* ]]; then
+              # The NEXT leg's artifact (named from a resolved pre-release version:
+              # alpha, rc or dev) ships no test-support bundle, and no released CLI
+              # matches it. Measured
               # 2026-12-28 on run 52240959741: this branch failed the whole job
               # after the v2.0.1 artifact had already passed. Skip it, loudly.
               # Testing it against the v2.0.1 shell would be the mismatch this
               # step refuses, so a skip is the only safe choice.
-              echo "::warning::skipping '$name': no matching DuckDB shell (no test-support bundle, no released CLI for an alpha build)"
+              echo "::warning::skipping '$name': no matching DuckDB shell (no test-support bundle, no released CLI for a pre-release build)"
               continue
             else
               echo "::error::no DuckDB shell available for artifact '$name'; refusing to test it against a mismatched shell"
