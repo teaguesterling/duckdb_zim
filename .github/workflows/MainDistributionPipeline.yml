@@ -349,6 +349,10 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
+          # The shipping leg's artifact, matched by its EXACT name. A glob such as
+          # *v2.0.1* also matches a v2.0.1-alphaN name and would test it against
+          # the released shell.
+          release="zim-v2.0.1-extension-linux_amd64"
           tested=0
           for artdir in ext-artifacts/*/; do
             name="$(basename "$artdir")"
@@ -370,21 +374,22 @@ jobs:
               # duckdb binary matches by construction whatever version that was.
               tar xzf "$ts" -C "$dest" release/duckdb
               cli="$(readlink -f "$dest/release/duckdb")"
-            elif [[ "$name" == *v2.0.1* ]]; then
+            elif [ "$name" = "$release" ]; then
               # The SHIPPING leg's artifact, which the released v2.0.1 CLI
               # fetched above can load. The next leg's artifact is named from a
               # resolved alpha version, so it never matches here and must come
               # with its own test-support bundle (the branch above) -- which is
               # how it already worked while this leg was pinned to v2.0.0.
               cli="$PWD/duckdb-cli/duckdb"
-            elif [[ "$name" == *-alpha* ]]; then
-              # The NEXT leg's artifact (named from a resolved alpha version) ships
-              # no test-support bundle, and no released CLI matches it. Measured
+            elif [[ "$name" == *-alpha[0-9]* || "$name" == *-rc[0-9]* || "$name" == *-dev[0-9]* ]]; then
+              # The NEXT leg's artifact (named from a resolved pre-release version:
+              # alpha, rc or dev) ships no test-support bundle, and no released CLI
+              # matches it. Measured
               # 2026-12-28 on run 52240959741: this branch failed the whole job
               # after the v2.0.1 artifact had already passed. Skip it, loudly.
               # Testing it against the v2.0.1 shell would be the mismatch this
               # step refuses, so a skip is the only safe choice.
-              echo "::warning::skipping '$name': no matching DuckDB shell (no test-support bundle, no released CLI for an alpha build)"
+              echo "::warning::skipping '$name': no matching DuckDB shell (no test-support bundle, no released CLI for a pre-release build)"
               continue
             else
               echo "::error::no DuckDB shell available for artifact '$name'; refusing to test it against a mismatched shell"
@@ -407,13 +412,14 @@ jobs:
             tested=$((tested + 1))
             echo "TESTED: $name"
           done
-          if [ "$tested" -eq 0 ]; then
-            echo "::error::no artifact was tested"; find ext-artifacts -type f | head -50; exit 1
-          fi
           # The release-pin artifact is the one that must be tested; a run that
           # only tested other artifacts is not a pass.
-          if ! ls -d ext-artifacts/*v2.0.1* >/dev/null 2>&1; then
-            echo "::error::the v2.0.1 artifact is missing from ext-artifacts"; exit 1
+          # [ -d ] on the exact name: `ls -d` of a glob exits 0 under nullglob.
+          if [ ! -d "ext-artifacts/$release" ]; then
+            echo "::error::the v2.0.1 artifact ($release) is missing from ext-artifacts"; exit 1
+          fi
+          if [ "$tested" -eq 0 ]; then
+            echo "::error::no artifact was tested"; find ext-artifacts -type f | head -50; exit 1
           fi
           echo "artifacts tested: $tested"
 
