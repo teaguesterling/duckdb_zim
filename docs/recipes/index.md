@@ -1,5 +1,15 @@
 # Recipes
 
+Each recipe is one task, with its input, its SQL and the real output.
+
+- [Search an offline archive and read the matching text](search-an-offline-archive-and-read-the-text.md)
+- [Read several archives and keep the source of each row](read-several-archives-and-keep-the-source-name.md)
+- [Build a ZIM archive from a query](build-an-archive-from-a-query.md)
+
+## Patterns for large public archives
+
+These patterns need archives that you download. They were not re-run for the pages above.
+
 ZIM articles are **HTML** (mwoffliner / zimwriterfs / zimit all emit `text/html`), so the
 natural partner is [`webbed`](https://github.com/teaguesterling/duckdb_webbed). `duckdb_zim`
 deliberately knows nothing about HTML — it hands you bytes and lets `webbed` own parsing.

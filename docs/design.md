@@ -22,7 +22,7 @@ The extension ships **zero** HTML knowledge and **zero** scraper knowledge. Cont
 are opaque strings, so mwoffliner (`A/Foo`) and zimit (`www.example.com/page/`) archives
 both "just work". Scraper-specific patterns — reconstructing URLs, stripping article
 chrome, detecting provenance via `zim_metadata(file, 'Scraper')` — are documented
-[recipes](recipes.md), not hardcoded functions, because those conventions shift across
+[recipes](recipes/index.md), not hardcoded functions, because those conventions shift across
 scraper versions. This keeps the **GPL** surface confined to "read the container"; all rich
 processing stays in the MIT ecosystem (`webbed`, `markdown`, `duck_block_utils`) and never
 links against the GPL binary.
