@@ -377,6 +377,15 @@ jobs:
               # with its own test-support bundle (the branch above) -- which is
               # how it already worked while this leg was pinned to v2.0.0.
               cli="$PWD/duckdb-cli/duckdb"
+            elif [[ "$name" == *-alpha* ]]; then
+              # The NEXT leg's artifact (named from a resolved alpha version) ships
+              # no test-support bundle, and no released CLI matches it. Measured
+              # 2026-12-28 on run 52240959741: this branch failed the whole job
+              # after the v2.0.1 artifact had already passed. Skip it, loudly.
+              # Testing it against the v2.0.1 shell would be the mismatch this
+              # step refuses, so a skip is the only safe choice.
+              echo "::warning::skipping '$name': no matching DuckDB shell (no test-support bundle, no released CLI for an alpha build)"
+              continue
             else
               echo "::error::no DuckDB shell available for artifact '$name'; refusing to test it against a mismatched shell"
               exit 1
@@ -396,9 +405,15 @@ jobs:
             # libzim's writer-side INFO() prints to stdout either.
             DUCKDB_BIN="$cli" ZIM_EXTENSION="$ext" bash test/no_writer_stdout_pollution.sh
             tested=$((tested + 1))
+            echo "TESTED: $name"
           done
           if [ "$tested" -eq 0 ]; then
             echo "::error::no artifact was tested"; find ext-artifacts -type f | head -50; exit 1
+          fi
+          # The release-pin artifact is the one that must be tested; a run that
+          # only tested other artifacts is not a pass.
+          if ! ls -d ext-artifacts/*v2.0.1* >/dev/null 2>&1; then
+            echo "::error::the v2.0.1 artifact is missing from ext-artifacts"; exit 1
           fi
           echo "artifacts tested: $tested"
 
